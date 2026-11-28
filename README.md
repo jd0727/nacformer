@@ -106,6 +106,9 @@ you prefer hard-coded paths.
 | `nact_78p0.pth` | NACFormer-T | 78.0 | 5.3 M | 0.5 G | `bd83a4ef` |
 | `nacs_80p0.pth` | NACFormer-S | 80.0 | 8.2 M | 1.0 G | `1f6a3075` |
 | `nacb_81p8.pth` | NACFormer-B | 81.8 | 15.8 M | 2.1 G | `426fa147` |
+| `nacsr_x2.pth` | NACSR, x2 | 38.17 (Set5) | 0.46 M | 86.2 G | `57467b4d` |
+| `nacsr_x3.pth` | NACSR, x3 | 34.57 (Set5) | 0.47 M | 39.7 G | `e8cbf170` |
+| `nacsr_x4.pth` | NACSR, x4 | 32.41 (Set5) | 0.46 M | 25.2 G | `28785b01` |
 
 Full hashes are in `weights/SHA256SUMS`; verify with `sha256sum -c SHA256SUMS`.
 
