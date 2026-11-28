@@ -1,0 +1,16 @@
+# Core
+torch>=2.1
+torchvision>=0.16
+numpy
+
+# Optional: ImageNet training/eval framework used in the paper
+# (see https://github.com/zhangzjn/EMO)
+timm
+
+# Optional: downstream tasks
+# mmcv==2.1.0
+# mmdet==3.3.0
+# mmsegmentation==1.2.2
+
+# Optional: NATTEN 0.17.1 is used only by the NA baselines in Table 9
+# natten==0.17.1

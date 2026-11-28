@@ -1,0 +1,4 @@
+* text=auto eol=lf
+*.pth -text
+*.png -text
+*.jpg -text

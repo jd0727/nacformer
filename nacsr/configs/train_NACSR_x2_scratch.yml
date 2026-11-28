@@ -1,0 +1,129 @@
+# general settings for image SR training
+name: train_NACSR_H_E2H1_lr25_sch_x2_scratch
+model_type: CATANetModel #这个不能改
+scale: 2
+num_gpu: auto
+manual_seed: 3407
+# dataset and data loader settings
+datasets:
+  train:
+    task: SR
+    name: DIV2K
+    type: PairedImageDataset
+    #    dataroot_gt: D:/Datasets/DIV2K/DIV2K_train_HR
+    #    dataroot_lq: D:/Datasets/DIV2K/DIV2K_train_LR_bicubic_x2
+    #    dataroot_gt: /home/data-storage/JD/DIV2K/DIV2K_train_HR
+    #    dataroot_lq: /home/data-storage/JD/DIV2K/DIV2K_train_LR_bicubic_x2
+    ######################################################################
+    #    dataroot_gt: /ses-data/JD/DIV2K/DIV2K_train_HR
+    #    dataroot_lq: /ses-data/JD/DIV2K/DIV2K_train_LR_bicubic_x2
+    #    filename_tmpl: '{}'
+    #    io_backend:
+    #      type: disk
+    ######################################################################
+    dataroot_gt: /ses-data/JD/DIV2K/DIV2K_train_HR.lmdb
+    dataroot_lq: /ses-data/JD/DIV2K/DIV2K_train_LR_bicubic_x2.lmdb
+    filename_tmpl: '{}'
+    io_backend:
+      type: lmdb
+    ######################################################################
+    gt_size: 256
+    use_hflip: true
+    use_rot: true
+
+    # data loader
+    use_shuffle: true
+    num_worker_per_gpu: 8
+    batch_size_per_gpu: 16
+    dataset_enlarge_ratio: 100
+    #prefetch_mode: 'cuda'
+    prefetch_mode: null
+    pin_memory: true
+
+  val_0:
+    name: Set5
+    type: PairedImageDataset
+    #    dataroot_gt: D:/Datasets/Set5/HR
+    #    dataroot_lq: D:/Datasets/Set5/image_SRF_2/LR
+    dataroot_gt: /home/data-storage/JD/Set5/image_SRF_2/HR
+    dataroot_lq: /home/data-storage/JD/Set5/image_SRF_2/LR
+    filename_tmpl: '{}'
+    io_backend:
+      type: disk
+  val_1:
+    name: Set14
+    type: PairedImageDataset
+    #    dataroot_gt: D:/Datasets/Set14/HR
+    #    dataroot_lq: D:/Datasets/Set14/image_SRF_2/LR
+    dataroot_gt: /home/data-storage/JD/Set14/image_SRF_2/HR
+    dataroot_lq: /home/data-storage/JD/Set14/image_SRF_2/LR
+    filename_tmpl: '{}'
+    io_backend:
+      type: disk
+
+# network structures
+network_g:
+  type: NACSR.Tiny
+  upscale: 2
+
+# path
+path:
+  pretrain_network_g: ~
+  strict_load_g: true
+  resume_state: ~
+
+# training settings
+train:
+  optim_g:
+    type: Adam
+    #lr: !!float 2e-4 #原始学习率
+    lr: !!float 5e-3
+    weight_decay: 0
+    betas: [ 0.9, 0.99 ]
+
+  scheduler:
+    type: MultiStepLR
+    #milestones: [ 75000, 125000, 162500, 175000, 187500 ] #原始scale
+    #milestones: [ 70000, 120000, 160000, 170000, 180000, 190000 ]
+    milestones: [ 300000, 400000, 500000, 600000,650000, 700000, 750000 ] #x128
+    gamma: 0.5
+
+  total_iter: 800000
+
+  # losses
+  pixel_opt:
+    type: L1Loss
+    loss_weight: 1.0
+    reduction: mean
+
+# validation settings
+val:
+  val_freq: !!float 2500
+  save_img: false
+
+  metrics:
+    psnr: # metric name, can be arbitrary
+      type: calculate_psnr_pt
+      crop_border: 2
+      test_y_channel: true
+
+    ssim:
+      type: calculate_ssim_pt
+      crop_border: 2
+      test_y_channel: true
+
+
+
+# logging settings
+logger:
+  print_freq: 200
+  save_checkpoint_freq: !!float 2500
+  use_tb_logger: true
+  wandb:
+    project: ~
+    resume_id: ~
+
+# dist training settings
+dist_params:
+  backend: nccl
+  port: 29500
